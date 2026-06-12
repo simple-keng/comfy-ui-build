@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -e
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+print_usage() {
+  cat <<'EOF'
+用法：
+  ./comfy --tag rocm
+  ./comfy --tag cuda
+  ./comfy --tag cpu
+
+  ./comfy start --tag rocm
+  ./comfy stop [--tag rocm]
+  ./comfy logs --tag rocm
+  ./comfy rebuild --tag rocm
+  ./comfy init [--tag rocm] [--data-dir PATH]
+  ./comfy clean [--tag rocm] [--force]
+
+参数：
+  --tag cuda|rocm|cpu       选择后端。start/logs/rebuild 必填。
+  --data-dir PATH           宿主机持久化目录，Linux/WSL 默认 /data/comfyui，macOS/Windows 默认 ~/comfyui-data。
+  --port PORT               宿主机端口，默认 8188。
+  --commit REF              固定 ComfyUI commit / tag / branch。
+
+说明：
+  不带子命令时，默认执行 start，所以 ./comfy --tag rocm 等价于 ./comfy start --tag rocm。
+EOF
+}
+
+if [ "$#" -eq 0 ]; then
+  print_usage
+  exit 0
+fi
+
+case "$1" in
+  start)
+    shift
+    exec bash "${ROOT_DIR}/scripts/start.sh" "$@"
+    ;;
+  stop)
+    shift
+    exec bash "${ROOT_DIR}/scripts/stop.sh" "$@"
+    ;;
+  logs)
+    shift
+    exec bash "${ROOT_DIR}/scripts/logs.sh" "$@"
+    ;;
+  rebuild)
+    shift
+    exec bash "${ROOT_DIR}/scripts/rebuild.sh" "$@"
+    ;;
+  init)
+    shift
+    exec bash "${ROOT_DIR}/scripts/init.sh" "$@"
+    ;;
+  init-dirs)
+    shift
+    exec bash "${ROOT_DIR}/scripts/init_dirs.sh" "$@"
+    ;;
+  clean)
+    shift
+    exec bash "${ROOT_DIR}/scripts/clean.sh" "$@"
+    ;;
+  -h|--help|help)
+    print_usage
+    ;;
+  *)
+    exec bash "${ROOT_DIR}/scripts/start.sh" "$@"
+    ;;
+esac

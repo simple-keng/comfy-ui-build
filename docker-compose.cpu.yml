@@ -1,0 +1,17 @@
+services:
+  comfyui:
+    container_name: comfyui-cpu
+    build:
+      context: .
+      dockerfile: Dockerfile.cpu
+      args:
+        COMFYUI_COMMIT: ${COMFYUI_COMMIT:-}
+    ports:
+      - "${COMFYUI_PORT:-8188}:8188"
+    restart: unless-stopped
+    volumes:
+      - ${COMFYUI_DATA_DIR:-/data/comfyui}/models:/app/ComfyUI/models
+      - ${COMFYUI_DATA_DIR:-/data/comfyui}/custom_nodes:/app/ComfyUI/custom_nodes
+      - ${COMFYUI_DATA_DIR:-/data/comfyui}/input:/app/ComfyUI/input
+      - ${COMFYUI_DATA_DIR:-/data/comfyui}/output:/app/ComfyUI/output
+      - ${COMFYUI_DATA_DIR:-/data/comfyui}/user:/app/ComfyUI/user

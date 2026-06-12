@@ -1,0 +1,35 @@
+FROM ubuntu:22.04
+
+ARG COMFYUI_COMMIT=
+ENV DEBIAN_FRONTEND=noninteractive \
+    UV_PYTHON_INSTALL_DIR=/opt/uv-python \
+    UV_LINK_MODE=copy \
+    VIRTUAL_ENV=/opt/venv \
+    PATH="/opt/venv/bin:/usr/local/bin:${PATH}"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    curl \
+    ca-certificates \
+    libgl1 \
+    libglib2.0-0 \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+
+RUN uv python install 3.12 \
+    && uv venv --python 3.12 "${VIRTUAL_ENV}"
+
+RUN git clone https://github.com/Comfy-Org/ComfyUI.git /app/ComfyUI \
+    && cd /app/ComfyUI \
+    && if [ -n "${COMFYUI_COMMIT}" ]; then git fetch --tags --force && git checkout "${COMFYUI_COMMIT}"; fi
+
+WORKDIR /app/ComfyUI
+
+RUN uv pip install --upgrade pip setuptools wheel \
+    && uv pip install -r requirements.txt
+
+EXPOSE 8188
+
+CMD ["python", "main.py", "--listen", "0.0.0.0", "--port", "8188", "--cpu"]
